@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroLab Evolution - Quantum System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes Premium Sci-Fi -->
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- ESTÉTICA QUANTUM HORIZON --- */
+        :root {
+            --bg-space: #030508;
+            --primary-glow: #00eaff; /* Cian Cuántico */
+            --secondary-glow: #7d2ae8; /* Violeta Profundo */
+            --accent-success: #00ff9d;
+            --accent-danger: #ff0055;
+            --glass-surface: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-hud: #a8b2d1;
+        }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background-color: var(--bg-space);
+            color: white;
+            overflow-x: hidden;
+            margin: 0;
+            height: 100vh;
+            /* Fondo base degradado */
+            background: radial-gradient(circle at top center, #131a2a 0%, #000000 100%);
+        }
+
+        /* --- FONDO ANIMADO (Partículas Cuánticas) --- */
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+        }
+
+        /* Capa de Atmósfera (Niebla) */
+        .nebula {
+            position: fixed;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(125, 42, 232, 0.15) 0%, transparent 60%);
+            animation: rotate-nebula 60s linear infinite;
+            z-index: -1;
+            pointer-events: none;
+        }
+        @keyframes rotate-nebula { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* --- UI: CRISTAL FLOTANTE --- */
+        
+        /* Contenedor Principal - Panel de Cristal */
+        .quantum-card {
+            background: var(--glass-surface);
+            backdrop-filter: blur(25px); /* Efecto cristal premium */
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 
+                0 20px 50px rgba(0,0,0,0.5),
+                inset 0 0 0 1px rgba(255,255,255,0.05);
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* Brillo interno en hover */
+        .quantum-card:hover {
+            box-shadow: 
+                0 30px 60px rgba(0,0,0,0.6),
+                inset 0 0 20px rgba(0, 234, 255, 0.05);
+            border-color: rgba(0, 234, 255, 0.2);
+        }
+
+        /* --- BOTONES LÍQUIDOS --- */
+        
+        .btn-quantum {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            color: white;
+            font-family: 'Share Tech Mono', monospace; /* Fuente técnica */
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Efecto de luz al pasar el mouse */
+        .btn-quantum::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-quantum:hover::before { left: 100%; }
+
+        .btn-quantum:hover:not(:disabled) {
+            background: rgba(0, 234, 255, 0.1);
+            border-color: var(--primary-glow);
+            box-shadow: 0 0 30px rgba(0, 234, 255, 0.2);
+            transform: translateY(-5px);
+            text-shadow: 0 0 8px var(--primary-glow);
+        }
+
+        .btn-quantum:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            filter: grayscale(100%);
+        }
+
+        /* Botón de Inicio Principal */
+        .btn-start {
+            background: linear-gradient(135deg, var(--secondary-glow), var(--primary-glow));
+            border: none;
+            font-weight: 900;
+            font-size: 1.5rem;
+            box-shadow: 0 10px 30px rgba(125, 42, 232, 0.4);
+        }
+        .btn-start:hover {
+            box-shadow: 0 20px 50px rgba(0, 234, 255, 0.5);
+            transform: scale(1.05);
+        }
+
+        /* Botón Volver al Menú (Nuevo) */
+        .btn-back {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.6);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 50;
+        }
+        .btn-back:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-color: white;
+        }
+
+        /* Botones de Navegación */
+        .nav-tab {
+            background: transparent;
+            color: var(--text-hud);
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+            padding: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .nav-active {
+            color: white !important;
+            border-bottom-color: var(--primary-glow) !important;
+            text-shadow: 0 0 15px var(--primary-glow);
+            background: linear-gradient(to top, rgba(0,234,255,0.1), transparent);
+        }
+
+        /* --- ESTADOS DE RESPUESTA (Glow intenso) --- */
+        .correct-state {
+            border-color: var(--accent-success) !important;
+            background: rgba(0, 255, 157, 0.15) !important;
+            box-shadow: 0 0 30px rgba(0, 255, 157, 0.2) !important;
+            color: var(--accent-success) !important;
+        }
+        
+        .wrong-state {
+            border-color: var(--accent-danger) !important;
+            background: rgba(255, 0, 85, 0.15) !important;
+            box-shadow: 0 0 30px rgba(255, 0, 85, 0.2) !important;
+            color: var(--accent-danger) !important;
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* --- TIPOGRAFÍA Y DETALLES --- */
+        .font-tech { font-family: 'Share Tech Mono', monospace; }
+        
+        .title-glow {
+            font-weight: 900;
+            background: linear-gradient(to right, #fff, #a5f3fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(0,234,255,0.5));
+        }
+
+        /* Barra de Progreso Holográfica */
+        .timer-container {
+            width: 100%; height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        .timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary-glow), var(--primary-glow));
+            box-shadow: 0 0 15px var(--primary-glow);
+            border-radius: 2px;
+            transition: width 1s linear;
+        }
+
+        /* Animaciones de entrada */
+        .fade-in-up { animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        @keyframes fadeInUp { 
+            from { opacity: 0; transform: translateY(40px) scale(0.95); } 
+            to { opacity: 1; transform: translateY(0) scale(1); } 
+        }
+
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4 md:p-8">
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="nebula"></div>
+
+    <!-- PANTALLA DE INICIO -->
+    <div id="start-screen" class="w-full max-w-6xl quantum-card flex flex-col items-center justify-center min-h-[85vh] z-10 fade-in-up">
+        
+        <!-- Icono Holográfico Central -->
+        <div class="relative mb-10 group">
+            <div class="absolute inset-0 bg-cyan-500 blur-[80px] opacity-20 rounded-full group-hover:opacity-40 transition-opacity duration-1000"></div>
+            <div class="relative z-10 border border-white/20 p-8 rounded-full bg-white/5 backdrop-blur-md shadow-[0_0_50px_rgba(0,234,255,0.2)] group-hover:scale-105 transition-transform duration-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2z"/>
+                    <path d="M12 6v12M6 12h12"/>
+                    <circle cx="12" cy="12" r="3" class="animate-pulse fill-cyan-500/50"/>
+                    <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/>
+                    <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/>
+                </svg>
+            </div>
+        </div>
+
+        <h1 class="text-7xl md:text-8xl title-glow mb-2 text-center tracking-tighter">NEUROLAB</h1>
+        <h2 class="text-2xl text-cyan-200/70 font-tech tracking-[0.5em] mb-16 uppercase">Quantum Evolution v5.0</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl mb-16 px-4">
+            <div class="btn-quantum group border-t-4 border-t-purple-500">
+                <div class="text-5xl mb-4 group-hover:scale-110 transition-transform duration-500 text-purple-400">⚡</div>
+                <h3 class="text-2xl font-bold mb-1">ARCADE</h3>
+                <p class="text-xs text-gray-400 font-tech">VELOCIDAD DE PROCESAMIENTO</p>
+            </div>
+            <div class="btn-quantum group border-t-4 border-t-cyan-500">
+                <div class="text-5xl mb-4 group-hover:scale-110 transition-transform duration-500 text-cyan-400">🔗</div>
+                <h3 class="text-2xl font-bold mb-1">MATCH</h3>
+                <p class="text-xs text-gray-400 font-tech">ENLACE SINÁPTICO</p>
+            </div>
+            <div class="btn-quantum group border-t-4 border-t-green-500">
+                <div class="text-5xl mb-4 group-hover:scale-110 transition-transform duration-500 text-green-400">🧬</div>
+                <h3 class="text-2xl font-bold mb-1">CLÍNICA</h3>
+                <p class="text-xs text-gray-400 font-tech">DIAGNÓSTICO AVANZADO</p>
+            </div>
+        </div>
+
+        <button onclick="System.init()" class="btn-quantum btn-start px-12 py-5 rounded-full w-full max-w-md">
+            INICIAR SISTEMA
+        </button>
+    </div>
+
+    <!-- INTERFAZ PRINCIPAL -->
+    <div id="main-interface" class="hidden w-full max-w-7xl z-10 fade-in-up flex flex-col h-[90vh]">
+        
+        <!-- HEADER -->
+        <header class="flex justify-between items-center mb-6 px-6 py-4 bg-white/5 backdrop-blur-lg rounded-2xl border border-white/10">
+            <div class="cursor-pointer flex items-center gap-4" onclick="Game.setMode('menu')">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white tracking-wide">NEURO<span class="text-cyan-400">LAB</span></h1>
+                    <div class="text-[10px] text-gray-400 font-tech tracking-widest uppercase">Connected to Mainframe</div>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-8">
+                <div id="streak-badge" class="hidden px-3 py-1 rounded bg-orange-500/20 border border-orange-500 text-orange-400 font-bold text-sm animate-bounce">
+                    🔥 COMBO x<span id="streak-count">1</span>
+                </div>
+                <div class="text-right">
+                    <div class="text-xs text-gray-400 uppercase font-tech mb-1">Puntos de Experiencia</div>
+                    <div class="text-4xl font-bold text-white font-tech tabular-nums text-glow-blue" id="score-display">0000</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- NAVEGACIÓN -->
+        <nav class="grid grid-cols-3 gap-4 mb-6">
+            <button onclick="Game.setMode('arcade')" id="nav-arcade" class="nav-tab text-lg uppercase tracking-widest">Arcade</button>
+            <button onclick="Game.setMode('match')" id="nav-match" class="nav-tab text-lg uppercase tracking-widest">Match</button>
+            <button onclick="Game.setMode('patient')" id="nav-patient" class="nav-tab text-lg uppercase tracking-widest">Clínica</button>
+        </nav>
+
+        <!-- ÁREA DE JUEGO -->
+        <main id="game-container" class="quantum-card flex-1 overflow-y-auto scrollbar-hide relative">
+            <!-- Contenido dinámico -->
+        </main>
+
+    </div>
+
+    <div id="audio-system"></div>
+
+    <script>
+        /* --- SISTEMA VISUAL: PARTÍCULAS FLOTANTES --- */
+        const Visuals = {
+            canvas: document.getElementById('bg-canvas'),
+            ctx: null,
+            particles: [],
+            
+            init() {
+                this.ctx = this.canvas.getContext('2d');
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                this.createParticles();
+                this.animate();
+            },
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            },
+
+            createParticles() {
+                const count = 60;
+                for (let i = 0; i < count; i++) {
+                    this.particles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        r: Math.random() * 2,
+                        dx: (Math.random() - 0.5) * 0.2,
+                        dy: (Math.random() - 0.5) * 0.2,
+                        alpha: Math.random() * 0.5 + 0.1
+                    });
+                }
+            },
+
+            animate() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.particles.forEach(p => {
+                    p.x += p.dx;
+                    p.y += p.dy;
+                    if (p.x < 0) p.x = this.canvas.width;
+                    if (p.x > this.canvas.width) p.x = 0;
+                    if (p.y < 0) p.y = this.canvas.height;
+                    if (p.y > this.canvas.height) p.y = 0;
+
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    this.ctx.fillStyle = `rgba(0, 234, 255, ${p.alpha})`;
+                    this.ctx.fill();
+                });
+                requestAnimationFrame(() => this.animate());
+            }
+        };
+
+        /* --- SISTEMA DE AUDIO --- */
+        const AudioSys = {
+            ctx: new (window.AudioContext || window.webkitAudioContext)(),
+            play(freq, type, dur) {
+                if(this.ctx.state==='suspended')this.ctx.resume();
+                const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+                o.type=type;o.frequency.value=freq;
+                g.gain.setValueAtTime(0.05,this.ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001,this.ctx.currentTime+dur);
+                o.connect(g);g.connect(this.ctx.destination);
+                o.start();o.stop(this.ctx.currentTime+dur);
+            },
+            click() { this.play(800, 'sine', 0.1); },
+            success() { this.play(600, 'sine', 0.1); setTimeout(()=>this.play(1200,'square',0.2),100); },
+            error() { this.play(150, 'sawtooth', 0.3); },
+            select() { this.play(1500, 'triangle', 0.05); }
+        };
+
+        /* --- DATOS ACTUALIZADOS --- */
+        const Data = {
+            arcade: [
+                // 🟢 FÁCIL
+                { q: "¿Qué estructura forma nuevos recuerdos?", a: "Amígdala", b: "Cerebelo", c: "Hipocampo", d: "Tálamo", correct: "C", feedback: "El **Hipocampo** es esencial para la consolidación de la memoria declarativa." },
+                { q: "¿Qué función cumple el cerebelo?", a: "Semántica", b: "Coordinación motora", c: "Dolor", d: "Lenguaje", correct: "B", feedback: "El **Cerebelo** regula la coordinación, precisión y el aprendizaje motor." },
+                { q: "¿Qué lóbulo se encarga de la visión?", a: "Temporal", b: "Occipital", c: "Parietal", d: "Frontal", correct: "B", feedback: "El **Lóbulo Occipital** contiene la corteza visual primaria." },
+                { q: "¿Qué vía responde a “qué es esto?”?", a: "Dorsal", b: "Ventral", c: "Tálamo-cortical", d: "Lemnisco", correct: "B", feedback: "La vía **Ventral** procesa la identidad y reconocimiento de objetos." },
+                { q: "¿Qué memoria guarda habilidades motoras?", a: "Episódica", b: "Semántica", c: "Procedimental", d: "Sensorial", correct: "C", feedback: "La **Memoria Procedimental** almacena habilidades como andar en bicicleta." },
+                
+                // 🟡 MEDIO
+                { q: "¿Qué prueba mide inhibición?", a: "TMT-A", b: "Stroop", c: "Dígitos", d: "Rey-Osterrieth", correct: "B", feedback: "El **Test de Stroop** evalúa la capacidad de control inhibitorio." },
+                { q: "Daño típico en negligencia espacial:", a: "Temporal izq", b: "Parietal der", c: "Frontal med", d: "Occipital", correct: "B", feedback: "La negligencia suele deberse a lesiones en el **Parietal Derecho**." },
+                { q: "Emoción → ¿qué estructura?", a: "Angular", b: "Hipocampo", c: "Amígdala", d: "PFC-DL", correct: "C", feedback: "La **Amígdala** es central en el procesamiento de emociones y miedo." },
+                { q: "Memoria de trabajo depende de:", a: "Cerebelo", b: "Parietal sup", c: "Prefrontal DL", d: "Hipotálamo", correct: "C", feedback: "La corteza **Prefrontal Dorsolateral** es clave para la memoria de trabajo." },
+                { q: "¿Cuál transmite tacto fino?", a: "Espinotalámica", b: "Lemnisco", c: "Corticoespinal", d: "Olfativa", correct: "B", feedback: "La vía del **Lemnisco Medial** lleva información de tacto fino y propiocepción." },
+
+                // 🔴 DIFÍCIL
+                { q: "Prosopagnosia → lesión en:", a: "Angular", b: "Fusiforme der", c: "OFC", d: "Ínsula", correct: "B", feedback: "La prosopagnosia se asocia al **Giro Fusiforme**, típicamente derecho." },
+                { q: "Ve formas pero no sabe qué son:", a: "Aperceptiva", b: "Asociativa", c: "Akinetopsia", d: "Amusia", correct: "B", feedback: "En la agnosia **Asociativa**, la percepción está intacta pero falla el significado." },
+                { q: "Decisiones emocionales:", a: "PFC-DL", b: "OFC", c: "Parietal", d: "Cerebelo", correct: "B", feedback: "La **Corteza Orbitofrontal (OFC)** integra emociones en la toma de decisiones." },
+                { q: "Cuerpos mamilares lesionados:", a: "Prosopagnosia", b: "Korsakoff", c: "Conducción", d: "Apraxia del habla", correct: "B", feedback: "El síndrome de **Korsakoff** implica daño en cuerpos mamilares y tálamo." },
+                { q: "No ve colores:", a: "Parietal", b: "Occipital ventral", c: "Temporal", d: "Cíngulo post", correct: "B", feedback: "Lesiones en la corteza visual ventral (V4) causan **Acromatopsia** cerebral." }
+            ],
+            match: {
+                allStars: [
+                    { term: "Hipocampo", def: "Forma nuevos recuerdos episódicos y consolida memoria declarativa." },
+                    { term: "Amígdala", def: "Procesamiento del miedo y la relevancia emocional." },
+                    { term: "Área de Broca", def: "Producción del lenguaje y articulación del habla." },
+                    { term: "Área de Wernicke", def: "Comprensión del lenguaje y significado verbal." },
+                    { term: "Vía visual dorsal", def: "Procesa espacio, movimiento y localización (“dónde”)." },
+                    { term: "Vía visual ventral", def: "Reconocimiento de objetos, colores y caras (“qué”)." },
+                    { term: "Memoria de trabajo", def: "Mantiene y manipula información temporalmente." },
+                    { term: "Prosopagnosia", def: "Dificultad para reconocer rostros pese a verlos correctamente." },
+                    { term: "Cerebelo", def: "Regula coordinación motora, equilibrio y aprendizaje motor." },
+                    { term: "Fascículo arqueado", def: "Conexión lenguaje que permite la repetición verbal." }
+                ],
+                apraxiasAgnosias: [
+                    { term: "Apraxia ideomotora", def: "Dificultad en gestos simples a petición con comprensión preservada." },
+                    { term: "Apraxia ideacional", def: "Incapacidad para secuenciar acciones complejas con un propósito." },
+                    { term: "Apraxia constructiva", def: "Dificultad para copiar figuras o ensamblar elementos." },
+                    { term: "Agnosia visual aperceptiva", def: "Ve, pero no puede integrar formas para percibir objetos." },
+                    { term: "Agnosia visual asociativa", def: "Percibe formas pero no puede asociarlas con su significado." },
+                    { term: "Astereognosia", def: "Incapacidad para identificar objetos mediante el tacto." }
+                ]
+            },
+            patient: [
+                {
+                    case: "Paciente con dificultad para **planificar**. Muestra **perseveración** y dificultad para **inhibir** respuestas. (Disfunción Ejecutiva)",
+                    options: [
+                        { name: "Test de Stroop", isCorrect: true },
+                        { name: "Test del Reloj", isCorrect: false },
+                        { name: "WCST (Flexibilidad)", isCorrect: true },
+                        { name: "Test de Boston", isCorrect: false }
+                    ],
+                    feedback: "El **WCST** y el **Stroop** son esenciales para evaluar planificación e inhibición (Grant & Berg, 1948)."
+                },
+                {
+                    case: "Paciente incapaz de formar **nuevos recuerdos**. Memoria antigua conservada. (Amnesia Anterógrada)",
+                    options: [
+                        { name: "Fluidez Verbal", isCorrect: false },
+                        { name: "Figura de Rey (Demorado)", isCorrect: true },
+                        { name: "Trail Making Test B", isCorrect: false },
+                        { name: "Memoria Lógica (WMS)", isCorrect: true }
+                    ],
+                    feedback: "Los tests de memoria demorada evalúan la consolidación hipocampal (Squire, 2004)."
+                },
+                {
+                    case: "Paciente ignora el lado izquierdo de su cuerpo y del espacio visual. (Negligencia Espacial)",
+                    options: [
+                        { name: "Bisección de líneas", isCorrect: true },
+                        { name: "Test de Boston", isCorrect: false },
+                        { name: "Test del Reloj (Copia)", isCorrect: true },
+                        { name: "Test de Stroop", isCorrect: false }
+                    ],
+                    feedback: "La negligencia requiere tests de exploración espacial y dibujo (Heilman & Valenstein, 2012)."
+                }
+            ]
+        };
+
+        /* --- LOGICA JUEGO --- */
+        const Game = {
+            state: { mode: 'menu', score: 0, streak: 0, arcadeIndex: 0, matchSection: 'allStars', matchSet: [], matchSelectedTerm: null, matchPairsCompleted: 0, patientIndex: 0, patientSelection: [] },
+            arcadeTimer: null,
+
+            init() { this.updateScore(0); this.setMode('menu'); },
+
+            updateScore(pts) {
+                if(pts > 0) {
+                    this.state.streak++;
+                    if(this.state.streak > 1) pts += (this.state.streak * 5);
+                    const badge = document.getElementById('streak-badge');
+                    document.getElementById('streak-count').innerText = this.state.streak;
+                    badge.classList.remove('hidden');
+                } else {
+                    this.state.streak = 0;
+                    document.getElementById('streak-badge').classList.add('hidden');
+                }
+                this.state.score += pts;
+                const d = document.getElementById('score-display');
+                d.innerText = this.state.score.toString().padStart(4, '0');
+                // Efecto pulso
+                d.style.textShadow = "0 0 30px #fff";
+                setTimeout(()=> d.style.textShadow = "0 0 10px var(--primary-glow)", 200);
+            },
+
+            setMode(mode) {
+                AudioSys.click();
+                if(this.arcadeTimer) clearInterval(this.arcadeTimer);
+                document.querySelectorAll('nav button').forEach(b => b.classList.remove('nav-active'));
+                if(mode !== 'menu') document.getElementById(`nav-${mode}`).classList.add('nav-active');
+                
+                const c = document.getElementById('game-container');
+                c.innerHTML = '';
+                c.classList.remove('fade-in-up');
+                void c.offsetWidth;
+                c.classList.add('fade-in-up');
+
+                if(mode === 'arcade') this.renderArcadeIntro(); // Cambiado a Intro
+                else if(mode === 'match') this.renderMatchMenu();
+                else if(mode === 'patient') this.renderPatient();
+                else if(mode === 'menu') this.renderMainMenu();
+            },
+
+            renderMainMenu() {
+                const c = document.getElementById('game-container');
+                c.innerHTML = `
+                    <div class="flex flex-col justify-center h-full items-center text-center p-10">
+                        <h2 class="text-4xl font-bold mb-12 text-white">SELECCIONAR MÓDULO DE ENTRENAMIENTO</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
+                            <button onclick="Game.renderArcadeIntro()" class="btn-quantum h-64 hover:-translate-y-2 group">
+                                <span class="text-6xl mb-6 group-hover:scale-110 transition-transform text-purple-400">⚡</span>
+                                <h3 class="text-2xl font-bold mb-2">ARCADE</h3>
+                                <p class="text-xs text-gray-400 font-tech">REFLEJOS COGNITIVOS</p>
+                            </button>
+                            <button onclick="Game.setMode('match')" class="btn-quantum h-64 hover:-translate-y-2 group">
+                                <span class="text-6xl mb-6 group-hover:scale-110 transition-transform text-cyan-400">🔗</span>
+                                <h3 class="text-2xl font-bold mb-2">MATCH</h3>
+                                <p class="text-xs text-gray-400 font-tech">ASOCIACIÓN DE DATOS</p>
+                            </button>
+                            <button onclick="Game.setMode('patient')" class="btn-quantum h-64 hover:-translate-y-2 group">
+                                <span class="text-6xl mb-6 group-hover:scale-110 transition-transform text-green-400">🧬</span>
+                                <h3 class="text-2xl font-bold mb-2">CLÍNICA</h3>
+                                <p class="text-xs text-gray-400 font-tech">SIMULACIÓN DE CASOS</p>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            // ARCADE INTRO
+            renderArcadeIntro() {
+                document.getElementById('nav-arcade').classList.add('nav-active'); // Asegurar visual active
+                const c = document.getElementById('game-container');
+                c.innerHTML = `
+                    <button onclick="Game.setMode('menu')" class="btn-back">↩ VOLVER AL MENÚ</button>
+                    <div class="flex flex-col justify-center h-full items-center text-center max-w-2xl mx-auto">
+                        <div class="mb-8 p-6 rounded-full bg-purple-500/10 border border-purple-500/30 shadow-[0_0_30px_rgba(168,85,247,0.2)]">
+                            <span class="text-6xl">⚡</span>
+                        </div>
+                        <h2 class="text-5xl font-bold text-white mb-6 title-glow">MODO ARCADE</h2>
+                        <p class="text-xl text-gray-300 mb-8 font-tech leading-relaxed">
+                            Prueba de velocidad y precisión neurocognitiva.
+                            <br><br>
+                            <span class="text-cyan-400">OBJETIVO:</span> Responder correctamente antes de que el temporizador llegue a cero.
+                            <br>
+                            <span class="text-purple-400">TIEMPO:</span> 15 Segundos por pregunta.
+                        </p>
+                        <button onclick="Game.startArcadeGame()" class="btn-quantum btn-start px-12 py-4 text-xl rounded-full">
+                            INICIAR SECUENCIA
+                        </button>
+                    </div>
+                `;
+            },
+
+            startArcadeGame() {
+                this.state.arcadeIndex = 0;
+                this.renderArcadeLevel();
+            },
+
+            // ARCADE GAME LOOP
+            renderArcadeLevel() {
+                if(this.arcadeTimer) clearInterval(this.arcadeTimer);
+                if(this.state.arcadeIndex >= Data.arcade.length) {
+                    this.renderEndScreen("SIMULACIÓN COMPLETADA", this.state.score, () => {
+                        this.state.arcadeIndex = 0;
+                        this.renderArcadeIntro();
+                    });
+                    return;
+                }
+                const data = Data.arcade[this.state.arcadeIndex];
+                const c = document.getElementById('game-container');
+                c.innerHTML = `
+                    <button onclick="Game.setMode('menu')" class="btn-back">↩ VOLVER AL MENÚ</button>
+                    <div class="max-w-4xl mx-auto pt-8">
+                        <div class="flex justify-between items-end mb-2 text-cyan-300 font-tech">
+                            <span>SECUENCIA ${this.state.arcadeIndex + 1} / ${Data.arcade.length}</span>
+                            <span id="timer-display" class="text-2xl font-bold text-white">15s</span>
+                        </div>
+                        <div class="timer-container"><div class="timer-fill" id="arcade-timer-bar"></div></div>
+                        
+                        <div class="mb-10 text-center">
+                            <h2 class="text-3xl md:text-4xl font-bold leading-snug text-white drop-shadow-lg">${data.q}</h2>
+                        </div>
+
+                        <div class="grid gap-4">
+                            ${['A','B','C','D'].map(k => `
+                                <button onclick="Game.checkArcade('${k}', '${data.correct}')" id="opt-${k}"
+                                    class="btn-quantum flex-row justify-start text-left px-8 py-6 group">
+                                    <span class="font-tech font-bold text-cyan-400 text-xl mr-6 border border-cyan-500/30 w-10 h-10 flex items-center justify-center rounded group-hover:bg-cyan-400 group-hover:text-black transition-colors">${k}</span>
+                                    <span class="text-lg">${k === 'A' ? data.a : k === 'B' ? data.b : k === 'C' ? data.c : data.d}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="feedback-area" class="mt-8 hidden"></div>
+                    </div>
+                `;
+                this.startArcadeTimer();
+            },
+
+            startArcadeTimer() {
+                let t = 15;
+                const el = document.getElementById('timer-display');
+                const bar = document.getElementById('arcade-timer-bar');
+                bar.style.width = '100%';
+                this.arcadeTimer = setInterval(() => {
+                    t--;
+                    el.innerText = `${t}s`;
+                    bar.style.width = `${(t/15)*100}%`;
+                    if(t<=5) { el.style.color='#ff0055'; bar.style.background='#ff0055'; bar.style.boxShadow='0 0 15px #ff0055'; }
+                    if(t<=0) { clearInterval(this.arcadeTimer); this.handleArcadeTimeout(); }
+                }, 1000);
+            },
+
+            handleArcadeTimeout() {
+                const fb = document.getElementById('feedback-area');
+                const data = Data.arcade[this.state.arcadeIndex];
+                document.querySelectorAll('.btn-quantum').forEach(b=>b.disabled=true);
+                const correctBtn = document.getElementById(`opt-${data.correct}`);
+                if(correctBtn) correctBtn.classList.add('correct-state');
+                fb.innerHTML = `<div class="p-6 rounded-xl bg-red-500/10 border border-red-500 text-center"><h3 class="text-xl font-bold text-red-400 mb-2">TIEMPO AGOTADO</h3><p class="text-white/80 font-tech">${data.feedback}</p></div>`;
+                fb.classList.remove('hidden');
+                this.updateScore(-20);
+                setTimeout(() => { this.state.arcadeIndex++; this.renderArcadeLevel(); }, 4000);
+            },
+
+            checkArcade(sel, cor) {
+                clearInterval(this.arcadeTimer);
+                const fb = document.getElementById('feedback-area');
+                document.querySelectorAll('.btn-quantum').forEach(b=>b.disabled=true);
+                const selBtn = document.getElementById(`opt-${sel}`);
+                const data = Data.arcade[this.state.arcadeIndex];
+
+                if(sel === cor) {
+                    AudioSys.success();
+                    selBtn.classList.add('correct-state');
+                    this.updateScore(100);
+                    fb.innerHTML = `<div class="p-6 rounded-xl bg-green-500/10 border border-green-500 text-center"><h3 class="text-xl font-bold text-green-400 mb-2">CORRECTO</h3><p class="text-white/80 font-tech">${data.feedback}</p></div>`;
+                } else {
+                    AudioSys.error();
+                    selBtn.classList.add('wrong-state');
+                    document.getElementById(`opt-${cor}`).classList.add('correct-state');
+                    this.updateScore(0);
+                    fb.innerHTML = `<div class="p-6 rounded-xl bg-red-500/10 border border-red-500 text-center"><h3 class="text-xl font-bold text-red-400 mb-2">ERROR</h3><p class="text-white/80 font-tech">${data.feedback}</p></div>`;
+                }
+                fb.classList.remove('hidden');
+                setTimeout(() => { this.state.arcadeIndex++; this.renderArcadeLevel(); }, 3500);
+            },
+
+            // MATCH
+            renderMatchMenu() {
+                document.getElementById('game-container').innerHTML = `
+                    <button onclick="Game.setMode('menu')" class="btn-back">↩ VOLVER AL MENÚ</button>
+                    <div class="flex flex-col justify-center h-full items-center">
+                        <h2 class="text-3xl font-bold text-white mb-10 tracking-widest">SELECCIONAR BASE DE DATOS</h2>
+                        <div class="flex gap-8 w-full justify-center max-w-3xl">
+                            <button onclick="Game.startMatch('allStars')" class="btn-quantum w-1/2 h-48 group">
+                                <span class="text-5xl mb-4">🌟</span>
+                                <span class="text-xl font-bold">CONCEPTOS CLAVE</span>
+                            </button>
+                            <button onclick="Game.startMatch('apraxiasAgnosias')" class="btn-quantum w-1/2 h-48 group">
+                                <span class="text-5xl mb-4">🧠</span>
+                                <span class="text-xl font-bold">SÍNDROMES CLÍNICOS</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            startMatch(sec) {
+                this.state.matchSection = sec;
+                this.state.matchPairsCompleted = 0;
+                this.state.matchSelectedTerm = null;
+                const subset = Data.match[sec].sort(()=>0.5-Math.random()).slice(0,5);
+                this.state.matchSet = subset.map(i=>({...i, matched:false}));
+                this.renderMatchGame();
+            },
+
+            renderMatchGame() {
+                if(this.state.matchPairsCompleted >= 5) {
+                    this.renderEndScreen("ENLACE NEURONAL COMPLETADO", this.state.score, () => this.renderMatchMenu());
+                    return;
+                }
+                const c = document.getElementById('game-container');
+                const unmatched = this.state.matchSet.filter(i=>!i.matched);
+                const terms = unmatched.map(i=>i.term).sort(()=>0.5-Math.random());
+                const defs = unmatched.map(i=>i.def).sort(()=>0.5-Math.random());
+
+                c.innerHTML = `
+                    <button onclick="Game.setMode('menu')" class="btn-back">↩ VOLVER AL MENÚ</button>
+                    <div class="max-w-6xl mx-auto pt-4">
+                        <div class="flex justify-between items-center mb-8 pb-4 border-b border-white/10">
+                            <h3 class="text-cyan-400 font-tech text-xl">PROTOCOLO: ${this.state.matchSection.toUpperCase()}</h3>
+                            <div class="px-4 py-1 rounded-full bg-white/10 font-tech text-sm">PROGRESO: ${this.state.matchPairsCompleted}/5</div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-12">
+                            <div class="space-y-4" id="col-terms">
+                                <h4 class="text-xs text-gray-500 font-tech mb-2 uppercase tracking-widest">TERMINOLOGÍA</h4>
+                                ${terms.map(t => `<button onclick="Game.selectMatchTerm(this, '${t}')" class="btn-quantum w-full p-5 text-left justify-start text-sm term-btn hover:scale-[1.02]">${t}</button>`).join('')}
+                            </div>
+                            <div class="space-y-4" id="col-defs">
+                                <h4 class="text-xs text-gray-500 font-tech mb-2 uppercase tracking-widest">DEFINICIÓN</h4>
+                                ${defs.map(d => `<button onclick="Game.selectMatchDef(this, '${d}')" class="btn-quantum w-full p-5 text-left justify-start text-xs text-gray-300 hover:text-white def-btn border-l-4 border-l-purple-500/50 hover:scale-[1.02]">${d}</button>`).join('')}
+                            </div>
+                        </div>
+                        <div id="match-msg" class="text-center mt-8 h-8 font-bold text-lg tracking-widest"></div>
+                    </div>
+                `;
+            },
+
+            selectMatchTerm(btn, term) {
+                AudioSys.select();
+                document.querySelectorAll('.term-btn').forEach(b => { b.classList.remove('correct-state'); b.style.borderColor='rgba(255,255,255,0.1)'; });
+                btn.classList.add('correct-state');
+                this.state.matchSelectedTerm = term;
+            },
+
+            selectMatchDef(btn, def) {
+                if(!this.state.matchSelectedTerm) return;
+                const pair = this.state.matchSet.find(i=>i.term === this.state.matchSelectedTerm && i.def === def);
+                const msg = document.getElementById('match-msg');
+
+                if(pair) {
+                    AudioSys.success();
+                    pair.matched = true;
+                    this.state.matchPairsCompleted++;
+                    this.updateScore(150);
+                    btn.classList.add('correct-state');
+                    msg.innerHTML = `<span class="text-green-400">>> CONEXIÓN ESTABLECIDA <<</span>`;
+                    setTimeout(() => this.renderMatchGame(), 800);
+                } else {
+                    AudioSys.error();
+                    this.updateScore(0);
+                    btn.classList.add('wrong-state');
+                    msg.innerHTML = `<span class="text-red-500">>> ERROR DE PARIDAD <<</span>`;
+                    setTimeout(() => btn.classList.remove('wrong-state'), 500);
+                }
+                document.querySelectorAll('.term-btn').forEach(b => b.classList.remove('correct-state'));
+                this.state.matchSelectedTerm = null;
+            },
+
+            // PATIENT
+            renderPatient() {
+                if(this.state.patientIndex >= Data.patient.length) {
+                    this.renderEndScreen("CASOS RESUELTOS", this.state.score, () => {
+                        this.state.patientIndex = 0;
+                        this.renderPatient();
+                    });
+                    return;
+                }
+                const data = Data.patient[this.state.patientIndex];
+                this.state.patientSelection = [];
+                const c = document.getElementById('game-container');
+                c.innerHTML = `
+                    <button onclick="Game.setMode('menu')" class="btn-back">↩ VOLVER AL MENÚ</button>
+                    <div class="max-w-5xl mx-auto h-full flex flex-col pt-4">
+                        <div class="bg-white/5 border border-white/10 p-8 rounded-2xl mb-8 relative overflow-hidden">
+                            <div class="absolute top-0 right-0 px-4 py-1 bg-orange-500/20 text-orange-400 text-xs font-bold font-tech border-bl rounded-bl-xl">CONFIDENCIAL</div>
+                            <h3 class="text-orange-400 mb-4 font-tech tracking-widest text-sm">PACIENTE #${1024 + this.state.patientIndex}</h3>
+                            <p class="text-xl md:text-2xl text-white/90 font-light leading-relaxed">"${data.case}"</p>
+                        </div>
+                        
+                        <div class="flex-1">
+                            <h4 class="text-cyan-400 font-tech text-sm mb-6 uppercase tracking-widest">Selecciona 2 Tests de Evaluación:</h4>
+                            <div class="grid md:grid-cols-2 gap-4 mb-8">
+                                ${data.options.map((opt, idx) => `
+                                    <button onclick="Game.toggleTest(this, ${idx})" class="btn-quantum w-full p-6 text-left flex-row justify-between test-btn group" data-idx="${idx}">
+                                        <span class="text-lg group-hover:text-white transition-colors">${opt.name}</span>
+                                        <div class="w-5 h-5 border border-cyan-500 rounded-full flex items-center justify-center">
+                                            <div class="w-3 h-3 bg-cyan-400 rounded-full opacity-0 group-[.selected]:opacity-100 transition-opacity shadow-[0_0_10px_cyan]"></div>
+                                        </div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <button onclick="Game.submitPatient()" id="btn-submit-patient" class="btn-quantum w-full py-6 text-xl font-bold tracking-widest opacity-50 cursor-not-allowed border-white/5" disabled>
+                                PROCESAR DIAGNÓSTICO
+                            </button>
+                            <div id="patient-feedback" class="mt-6 hidden"></div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            toggleTest(btn, idx) {
+                AudioSys.click();
+                const sel = this.state.patientSelection;
+                if(sel.includes(idx)) {
+                    sel.splice(sel.indexOf(idx),1);
+                    btn.classList.remove('border-green-500', 'bg-green-500/10', 'selected');
+                } else if(sel.length < 2) {
+                    sel.push(idx);
+                    btn.classList.add('border-green-500', 'bg-green-500/10', 'selected');
+                }
+                const sub = document.getElementById('btn-submit-patient');
+                if(sel.length === 2) {
+                    sub.disabled = false;
+                    sub.classList.remove('opacity-50', 'cursor-not-allowed', 'border-white/5');
+                    sub.classList.add('btn-start');
+                    sub.innerText = "CONFIRMAR PROTOCOLO";
+                } else {
+                    sub.disabled = true;
+                    sub.classList.add('opacity-50', 'cursor-not-allowed', 'border-white/5');
+                    sub.classList.remove('btn-start');
+                    sub.innerText = "SELECCIONA 2 TESTS";
+                }
+            },
+
+            submitPatient() {
+                const data = Data.patient[this.state.patientIndex];
+                const sel = this.state.patientSelection;
+                const corr = data.options.map((o,i)=>o.isCorrect?i:-1).filter(i=>i!==-1);
+                const isCorr = sel.length===2 && sel.every(v=>corr.includes(v));
+                const fb = document.getElementById('patient-feedback');
+
+                if(isCorr) {
+                    AudioSys.success();
+                    this.updateScore(300);
+                    fb.innerHTML = `<div class="p-6 rounded-xl bg-green-500/10 border border-green-500"><h3 class="text-xl font-bold text-green-400 mb-2 flex items-center gap-2">✅ DIAGNÓSTICO ACERTADO</h3><p class="text-white/80 font-tech text-sm">${data.feedback}</p></div>`;
+                } else {
+                    AudioSys.error();
+                    this.updateScore(0);
+                    fb.innerHTML = `<div class="p-6 rounded-xl bg-red-500/10 border border-red-500"><h3 class="text-xl font-bold text-red-400 mb-2 flex items-center gap-2">⚠️ ERROR DE PROTOCOLO</h3><p class="text-white/80 font-tech text-sm">${data.feedback}</p></div>`;
+                }
+                fb.classList.remove('hidden');
+                document.getElementById('btn-submit-patient').style.display='none';
+                
+                setTimeout(() => {
+                    const c = document.getElementById('game-container');
+                    const next = document.createElement('button');
+                    next.className = 'btn-quantum w-full py-6 mt-6 text-center text-xl font-bold text-cyan-300 border border-cyan-500 shadow-[0_0_20px_rgba(0,234,255,0.2)]';
+                    next.innerText = '>> SIGUIENTE CASO >>';
+                    next.onclick = () => { this.state.patientIndex++; this.renderPatient(); };
+                    // Insertar botón dentro del contenedor principal del paciente para que sea visible
+                    const innerContainer = c.querySelector('.max-w-5xl');
+                    if(innerContainer) innerContainer.appendChild(next);
+                }, 1000);
+            },
+
+            renderEndScreen(title, score, cb) {
+                document.getElementById('game-container').innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-full text-center">
+                        <h2 class="text-5xl font-bold text-white mb-8 title-glow">${title}</h2>
+                        <div class="relative mb-12 group">
+                            <div class="absolute inset-0 bg-gradient-to-r from-purple-500 to-cyan-500 blur-3xl opacity-30 group-hover:opacity-50 transition-opacity"></div>
+                            <div class="relative z-10 text-9xl font-black text-white font-tech">${score}</div>
+                            <div class="text-sm tracking-[0.5em] text-cyan-400 mt-4 font-tech uppercase">PUNTOS DE EXPERIENCIA</div>
+                        </div>
+                        <p class="text-gray-400 mb-12 font-tech max-w-md">DATOS SINCRONIZADOS CON EL SERVIDOR CENTRAL NEUROLAB. ANÁLISIS DE RENDIMIENTO FINALIZADO.</p>
+                        <button id="restart-btn" class="btn-quantum px-16 py-6 text-xl border border-cyan-500/50 hover:bg-cyan-500 hover:text-black font-bold">REINICIAR MÓDULO</button>
+                    </div>
+                `;
+                document.getElementById('restart-btn').onclick = cb;
+            }
+        };
+
+        const System = {
+            init() {
+                Visuals.init();
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('main-interface').classList.remove('hidden');
+                AudioSys.select();
+                Game.init();
+            }
+        };
+
+        Visuals.init();
+    </script>
+</body>
+</html>
